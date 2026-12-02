@@ -1,5 +1,11 @@
 # GrooveScripting
 
+<!-- CDL brand -->
+<a href="https://djshellshoxxx.github.io/circuitdriftlabs/"><img src="docs/assets/cdl-mark.svg" alt="Circuit Drift Labs" width="48" height="48"></a>
+
+[Circuit Drift Labs](https://djshellshoxxx.github.io/circuitdriftlabs/) · [All projects](https://djshellshoxxx.github.io/circuitdriftlabs/#projects) · [Branding guide](CDL_BRANDING.md)
+<!-- /CDL brand -->
+
 Offline command line drum, bass and lead synthesis with sequencing, deterministic variation, automation, MIDI interchange, mixing, effects, playback and WAV inspection. Built for reproducible loops and shell based arrangements.
 
 ## Install
