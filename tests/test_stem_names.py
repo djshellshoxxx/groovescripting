@@ -78,3 +78,64 @@ def test_stem_cannot_replace_master_even_with_overwrite(tmp_path):
         == 2
     )
     assert not master.exists()
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["CON", "prn", "Aux", "NUL"]
+    + [prefix + digit for prefix in ("COM", "LPT") for digit in "123456789¹²³"],
+)
+def test_windows_reserved_track_names_produce_portable_stems(tmp_path, name):
+    paths = cli._stem_paths({name: np.zeros((1, 1))}, tmp_path)
+    assert paths[0][0].name == "_" + name + ".wav"
+
+
+def test_reserved_stem_names_preserve_colliding_tracks(tmp_path):
+    source = project_file(tmp_path, ["CON", "con", "_CON", "_CON_2", "Ordinary"])
+    directory = tmp_path / "stems"
+    master = tmp_path / "master.wav"
+    assert cli.run(
+        "groovseq",
+        [str(source), "-o", str(master), "--stems", str(directory), "--subtype", "FLOAT"],
+    ) == 0
+    files = sorted(directory.glob("*.wav"))
+    assert {p.name.casefold() for p in files} == {
+        "_con.wav", "_con_2.wav", "_con_3.wav", "_con_4.wav", "ordinary.wav"
+    }
+    signals = [sf.read(p, always_2d=True)[0] for p in files]
+    mix, _ = sf.read(master, always_2d=True)
+    np.testing.assert_allclose(sum(signals), mix, atol=5 / 32768)
+
+
+def test_dangling_stem_symlink_rejected_before_master_write(tmp_path):
+    source = project_file(tmp_path, ["Lead"])
+    directory = tmp_path / "stems"
+    directory.mkdir()
+    stem = directory / "Lead.wav"
+    try:
+        stem.symlink_to(tmp_path / "absent.wav")
+    except OSError:
+        pytest.skip("symlink creation is unavailable")
+    master = tmp_path / "master.wav"
+    assert cli.run("groovseq", [str(source), "-o", str(master), "--stems", str(directory)]) == 1
+    assert not master.exists()
+    assert stem.is_symlink()
+
+
+@pytest.mark.parametrize("conflict", ["directory", "stem"])
+def test_unwritable_stem_targets_rejected_before_master_write(tmp_path, conflict):
+    source = project_file(tmp_path, ["Lead"])
+    directory = tmp_path / "stems"
+    if conflict == "directory":
+        directory.write_bytes(b"preserve")
+    else:
+        (directory / "Lead.wav").mkdir(parents=True)
+    master = tmp_path / "master.wav"
+    assert cli.run(
+        "groovseq", [str(source), "-o", str(master), "--stems", str(directory), "--overwrite"]
+    ) == 1
+    assert not master.exists()
+    if conflict == "directory":
+        assert directory.read_bytes() == b"preserve"
+    else:
+        assert (directory / "Lead.wav").is_dir()

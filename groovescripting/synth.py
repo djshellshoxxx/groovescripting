@@ -14,6 +14,16 @@ from .theory import SCALES, expand_euclid
 DRUMS = ("kick", "snare", "closed_hat", "open_hat", "clap", "tom", "rim")
 
 
+def tail_seconds(instrument, options):
+    """Return the release window needed by resolved instrument controls."""
+    tail = float(options.get("release", 0.12))
+    if instrument == "drum":
+        decays = [float(options.get("decay", 0.4))]
+        decays.extend(float(voice.get("decay", 0)) for voice in options.get("drum_params", {}).values())
+        tail = max(tail, max(decays) * 8)
+    return tail
+
+
 def envelope(n, sr, gate, o, prefix="", legato=False):
     a = max(0, float(o.get(prefix + "attack", 0.005)))
     d = max(0, float(o.get(prefix + "decay", 0.12)))
@@ -259,8 +269,10 @@ def render(instrument, options=None, trace=None):
     n = beat_frame(beats, bpm, sr) + int(np.floor(tail * sr + 0.5))
     if n <= 0 or n > 10_000_000:
         raise ValueError("Render must contain 1..10,000,000 frames; split longer work into chunks")
-    output = np.zeros(n)
-    drum_stereo = np.zeros((n, 2))
+    # Trace paths return after scheduling and never mix PCM samples.
+    if trace is None:
+        output = np.zeros(n)
+        drum_stereo = np.zeros((n, 2))
     rng = np.random.default_rng(int(o.get("seed", 0)))
     subdivision = int(o.get("subdivision", 4))
     swing = float(o.get("swing", 0))

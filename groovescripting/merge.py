@@ -94,7 +94,12 @@ def merge(base, ours, theirs, takes=(), prefer=None):
         except ValueError as error:
             raise ValueError(f"{label}: {error}") from error
     (b, bo), (o, oo), (t, to) = _flatten(base), _flatten(ours), _flatten(theirs)
-    owners = {**bo, **oo, **to}
+    owners = {}
+    for source_owners in (bo, oo, to):
+        for name, track in source_owners.items():
+            if name in owners and owners[name] != track:
+                raise ValueError(f"track names produce an ambiguous merge dimension: {name}")
+            owners[name] = track
     by_track = {}
     for key, track in owners.items():
         by_track.setdefault(track, set()).add(key)

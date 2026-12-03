@@ -1,4 +1,5 @@
-include LICENSE README.md pyproject.toml
+include LICENSE README.md pyproject.toml AGENTS.md CDL_BRANDING.md COPYRIGHT-TRADEMARK.md
+include .github/workflows/release.yml
 recursive-include spec *.md
 recursive-include tasks *.md
 recursive-include examples *.json *.py *.md

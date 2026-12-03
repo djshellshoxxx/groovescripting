@@ -91,8 +91,8 @@ def evaluate(loaded, project=None, seed=None):
             passed = header["run_fingerprint"] == test["spec"]
             outcome.update(expected=test["spec"], observed=header["run_fingerprint"])
         else:
-            hits = [r for r in matched if test["check"](r)]
-            offenders = [r for r in matched if r not in hits] if test["kind"] == "all" else hits
+            should_match = test["kind"] == "all"
+            offenders = [r for r in matched if test["check"](r) != should_match]
             passed = not offenders
             outcome.update(
                 expected=test["source"][test["kind"]],

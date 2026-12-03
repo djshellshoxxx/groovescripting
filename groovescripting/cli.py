@@ -3,6 +3,7 @@
 import argparse
 import json
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -364,12 +365,9 @@ def render_options(args, kind):
                 raise ValueError(f"Invalid {action.dest}: {error}") from error
         if action.dest in result and action.choices is not None and result[action.dest] not in action.choices:
             raise ValueError(f"Invalid {action.dest}: expected one of {action.choices}")
-    # Approximate explicit acoustic tail; effects perform their own precise tail handling.
-    result["tail"] = (
-        max(float(result.get("release", 0.12)), float(result.get("decay", 0.35)) * 8 if kind == "drum" else 0)
-        if args.tail in ("full", "wrap")
-        else 0
-    )
+    from .synth import tail_seconds
+
+    result["tail"] = tail_seconds(kind, result) if args.tail in ("full", "wrap") else 0
     return result
 
 
@@ -396,10 +394,14 @@ def playback(args, data, sr):
 
 def _stem_paths(stems, directory):
     """Allocate portable distinct stem names before any audio files are written."""
+    device_names = {"con", "prn", "aux", "nul"} | {
+        prefix + digit for prefix in ("com", "lpt") for digit in "123456789¹²³"
+    }
     bases = {
         name: "".join(char if char.isalnum() or char in "_-" else "_" for char in name)
         for name in stems
     }
+    bases = {name: "_" + base if base.casefold() in device_names else base for name, base in bases.items()}
     reserved = {base.casefold() for base in bases.values()}
     used = set()
     paths = []
@@ -558,13 +560,14 @@ def execute(tool, args, logger):
             tracks.append(track)
         data, report = audio.mix(tracks, sr, args.channels or 2)
         logger.info("Mix report %s", report)
-        solo = any(t.get("solo") and not t.get("mute") for t in tracks)
-        for i, track in enumerate(tracks):
-            padded = np.zeros((len(data), data.shape[1]))
-            if not track["mute"] and (not solo or track["solo"]):
-                stem, _ = audio.mix([track], sr, args.channels or 2)
-                padded[: min(len(stem), len(padded))] = stem[: len(padded)]
-            stems[f"track_{i + 1}"] = padded
+        if args.stems:
+            solo = any(t.get("solo") and not t.get("mute") for t in tracks)
+            for i, track in enumerate(tracks):
+                padded = np.zeros((len(data), data.shape[1]))
+                if not track["mute"] and (not solo or track["solo"]):
+                    stem, _ = audio.mix([track], sr, args.channels or 2)
+                    padded[: min(len(stem), len(padded))] = stem[: len(padded)]
+                stems[f"track_{i + 1}"] = padded
     else:
         data, sr = audio.read(args.input)
         if args.preset:
@@ -625,12 +628,14 @@ def execute(tool, args, logger):
         for path, _ in stem_paths:
             if str(path.resolve()).casefold() == master_path:
                 raise ValueError("master output must not share a filename with a stem")
-            if not args.overwrite and path.exists():
+            if not args.overwrite and os.path.lexists(path):
                 raise FileExistsError(str(path))
+            if path.is_dir():
+                raise IsADirectoryError(str(path))
+        directory.mkdir(parents=True, exist_ok=True)
     if not args.play_only:
         audio.write(output, data, sr, overwrite=args.overwrite, format=fmt, subtype=args.subtype)
     if getattr(args, "stems", None):
-        directory.mkdir(parents=True, exist_ok=True)
         for path, stem in stem_paths:
             audio.write(path, stem, sr, overwrite=args.overwrite)
     if args.play or args.play_only:

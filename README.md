@@ -91,6 +91,10 @@ Every event in a trace records its source JSON Pointer, section and repeat, and 
 
 Each GitHub Release includes `groovescripting-windows-x64.exe`, `groovescripting-linux-x64`, `groovescripting-macos-arm64` and `groovescripting-macos-x64` built with PyInstaller; no Python installation is needed. Run any tool as the first argument, for example `groovescripting-windows-x64.exe groovseq project.json --output song.wav`. Copy or rename the file to a tool name (for example `groovseq.exe`) to run that tool directly. On Linux, `chmod +x groovescripting-linux-x64` first; playback needs `libportaudio2`.
 
+See [native candidate builds and releases](docs/releasing.md) to validate all four
+targets without publishing a release. Manual candidate builds use the selected
+commit; publication requires an existing version tag and an explicit request.
+
 Automation lanes live on a project track and use absolute arrangement beats:
 
 ```json

@@ -9,6 +9,12 @@ Parse command arguments with optional values unset. Resolve built-in defaults, t
 ## Output
 --output defaults to tool.wav; --overwrite is required for any existing output. --format wav|flac and --subtype PCM_16|PCM_24|FLOAT (FLOAT only WAV). --play renders then plays; --play-only avoids disk writes. Offline default; device backend is imported only during playback. --effect takes repeatable JSON objects and preserves specified order; --tail cut|full|wrap defaults cut. --normalize and --limit are explicit options. Export conversion reports peak and clipping before encoding; integer clipping is documented and logged. Files containing spaces and Unicode are valid.
 
+Stem export sanitizes track names and allocates case-insensitively distinct WAV
+filenames. Windows reserved device basenames receive a leading underscore before
+collision resolution. Existing stem leaves (including dangling symlinks), directory
+conflicts and master/stem overlap are checked before writing the master. Publication
+is atomic per file; it does not promise a transaction over the complete export set.
+
 ## Logging flags (all tools)
 --log-file PATH enables append-mode UTF-8 file logging; no log is created unless selected. --log-level debug|info|warning|error defaults info. --log-format text|json defaults text; JSON uses one object per line. Levels require a log file. Log timestamps in UTC ISO8601, level, logger, message, and exceptions. Debug includes resolved configuration, package/Python/platform, timing and frame statistics, seed, requested sample rate, output path and audio backend decisions. Errors include traceback in enabled logs. Logs never change stdout JSON structure and never include raw audio samples. Log directory must exist; unwritable paths return runtime failure before rendering. Handler closes at completion, including failures. Appending is intentional and documented. Validation failures after logging flags are discovered are logged, including argparse errors.
 
