@@ -199,10 +199,9 @@ def expand(project, tail="cut"):
                 if "pattern" in t:
                     params["pattern"] = t["pattern"]
                 if tail in ("full", "wrap"):
-                    params["tail"] = max(
-                        float(params.get("release", 0.12)),
-                        float(params.get("decay", 0.4)) * 8 if t["instrument"] == "drum" else 0,
-                    )
+                    from .synth import tail_seconds
+
+                    params["tail"] = tail_seconds(t["instrument"], params)
                 else:
                     params["tail"] = 0
                 tracks.append(dict(index=index, track=t, params=params, silent=silent))
@@ -218,6 +217,29 @@ def expand(project, tail="cut"):
             )
             sequence += 1
             cursor_beats += bars * beats
+
+
+def _align_stem(stem, offset, frames, wrap=False):
+    """Position audio without first allocating silence out to the track offset."""
+    if offset < 0:
+        stem = stem[-offset:]
+        offset = 0
+    if wrap:
+        aligned = np.zeros((frames, stem.shape[1]))
+        position = offset % frames
+        for start in range(0, len(stem), frames):
+            part = stem[start : start + frames]
+            first = min(len(part), frames - position)
+            aligned[position : position + first] += part[:first]
+            aligned[: len(part) - first] += part[first:]
+        return aligned
+    if not offset:
+        return stem[:frames]
+    length = min(frames, offset + len(stem))
+    aligned = np.zeros((length, stem.shape[1]))
+    if offset < length:
+        aligned[offset:] = stem[: length - offset]
+    return aligned
 
 
 def render_project(project, render_fn, tail="cut", automation_fn=None):
@@ -258,22 +280,20 @@ def render_project(project, render_fn, tail="cut", automation_fn=None):
                 sample_rate=source,
                 gain=t.get("gain", 1),
                 pan=t.get("pan", 0),
-                offset_seconds=beat_frame(t.get("offset", 0), bpm, sr) / sr,
             )
             if t.get("trim") is not None:
                 track["trim_seconds"] = beat_frame(t["trim"], bpm, sr) / sr
             stem, _ = mix([track], sr, channels)
-            if tail == "wrap":
-                folded = np.zeros((target, channels))
-                for start in range(0, len(stem), target):
-                    part = stem[start : start + target]
-                    folded[: len(part)] += part
-                stem = folded
-            rendered[t["name"]] = stem if tail == "full" and sequence == section_count - 1 else stem[:target]
+            offset = beat_frame(t.get("offset", 0), bpm, sr)
+            frames = target
+            if tail == "full" and sequence == section_count - 1:
+                length = max(0, offset) + max(0, len(stem) + min(0, offset))
+                frames = max(target, length)
+                if total_frames - step["target"] + frames > 10_000_000:
+                    raise ValueError("Arrangement including tails exceeds 10,000,000 frames")
+            rendered[t["name"]] = _align_stem(stem, offset, frames, tail == "wrap")
         if tail == "full" and sequence == section_count - 1:
             target = max([target] + [len(stem) for stem in rendered.values()])
-            if total_frames - step["target"] + target > 10_000_000:
-                raise ValueError("Arrangement including tails exceeds 10,000,000 frames")
         chunk = np.zeros((target, channels))
         for name in stem_chunks:
             stem = rendered[name]

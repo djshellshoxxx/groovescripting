@@ -24,7 +24,18 @@ def archive(name, paths):
 source = []
 for folder in ("groovescripting", "spec", "tests", "examples", "scripts", "tasks", ".github"):
     source.extend((ROOT / folder).rglob("*"))
-source.extend(ROOT / name for name in ("README.md", "LICENSE", "pyproject.toml", "MANIFEST.in"))
+source.extend(
+    ROOT / name
+    for name in (
+        "README.md",
+        "LICENSE",
+        "pyproject.toml",
+        "MANIFEST.in",
+        "AGENTS.md",
+        "CDL_BRANDING.md",
+        "COPYRIGHT-TRADEMARK.md",
+    )
+)
 source.extend(
     path for path in (ROOT / "docs").rglob("*") if "downloads" not in path.relative_to(ROOT / "docs").parts
 )

@@ -44,4 +44,15 @@ Selected from the product differentiation review. All selected tools are specifi
 - [x] Reproduce and correct progression suffixes, MIDI bounds and chorus startup samples.
 - [x] Apply shared opt-in logging to the fifteenth command, groovtheory.
 - [x] Add source validation, exact tag checkout, version validation and checksums to native release builds; refuse replacement of existing release assets.
-- [ ] Verify the new patch's native CI builds and publish its artifacts (tracked in docs/verification.md).
+- [x] Historical v0.4.1 release publication verified during the 2026-12-02 inventory; this does not qualify current source.
+
+
+## Current 0.5.0 candidate
+
+- [x] Repair confirmed allocation, merge, stem, tail and assertion defects with regressions.
+- [x] Independently review the combined changes; full suite 430 passed.
+- [x] Verify source packages, clean wheel installation and Linux native smoke workflows.
+- [x] Provide immutable native candidate builds that do not publish a release.
+- [ ] Complete release acceptance and authorize/publish v0.5.0. Native checks for the
+  current head are tracked on its PR; physical playback/OS-volume validation and
+  signing/notarization remain separate. See docs/releasing.md and tasks/current-session.md.

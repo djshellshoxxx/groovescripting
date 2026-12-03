@@ -92,3 +92,84 @@ User selected MIDI drum import: `groovmidi import beat.mid --include-drums -o be
 Final full command `python -m pytest -q`: **323 passed in135.69s**. CI coverage selection: **179 passed,76.87% coverage**, exceeding70%. Repository Ruff, git diff --check, Node site-JS syntax and documented offline smoke recipes passed. Wheel/sdist built without isolation using declared installed build dependencies. Installed-wheel smoke outside source passed all15 tool helps plus channel10 import, rendering/seven stems, metadata, lint and MIDI export. Dependency audit initially identified old environment pip advisories; pip was updated to26.2+ in the isolated environment and CI audit setup. Final pip-audit: **no known vulnerabilities found** in audited dependencies; local groovescripting0.5.0 is not on PyPI and was reviewed from source.
 
 Independent reviewers inspected every production module, dispatch, launchers, packaging and workflows; all actionable findings were corrected and reviewed. Accepted limitations:10M-frame arrangement output cap is not a total byte/RAM quota; protected no-overwrite writes require hard-link-capable filesystems; trace post-mix audibility and oscillator pitch remain unavailable. See audit report for exact boundaries. Native Windows/macOS binaries, physical audio/OS volume, signing/notarization and remote workflow execution remain unverified. No release/tag/deployment was performed. One existing development cloud instance retained; all audit/implementation workers finished, no new instances provisioned.
+
+
+## Reliability and native-candidate qualification (2026-12-02, America/Los_Angeles)
+
+Starting main was `7f9c35f3a53dc8998cbcbad2f93bde5105be2bb6`. All 14 historical
+non-main tips were already ancestors; no open PRs/issues existed. The latest
+published release was v0.4.1, while source remained the 0.5.0 candidate. Baseline
+main workflow 46856080279 passed 17 jobs and Pages workflow 46856080299 passed.
+All newly verified results below apply to the integrated local code, not those
+older workflow runs. The corresponding `codex/reliability-release-20261202` PR
+records its remote source SHA, native checks and integration status.
+
+Three isolated implementation workers and fresh independent review completed:
+
+- Bounded arrangement alignment: a 4,000-frame project formerly attempted a
+  4,000,000,001,016-frame allocation via a huge track offset. Allocation-spy
+  regressions reproduced it safely; cut/wrap remain bounded and final full tails
+  reject before padding. A reviewer ran 5,000 seeded alignment comparisons.
+- Semantic merge integrity: cross-revision track/dimension name collisions could
+  silently discard a preferred edit. Ambiguous ownership now rejects before output;
+  ordinary dotted names remain valid. 31 new cases failed before the fix.
+- Stem exports: Windows reserved basenames receive safe distinct names; conflicting
+  leaves, dangling links and directories are preflighted before master output.
+  Existing audio summation and overwrite protection are preserved.
+- Full/wrap drum tails: shared project/CLI estimation retains per-voice decay after
+  preset/section resolution. Real CLI PCM now retains the expected 68,000 frames
+  for the regression fixture; cut remains unchanged.
+- Musical assertions: failing-event selection is linear rather than quadratic;
+  the pre-fix 256-event case performed 32,640 dictionary comparisons.
+- Tracing avoids unused PCM buffers (240 MB at the 10M-frame limit), preserving
+  scheduling and seeded audio. Mixdown avoids rereading each input and constructing
+  stems when no stem export was requested.
+- Native source selection: all four jobs use one immutable commit. The historical
+  failure in run 43981969456 was a removed PR merge ref. Candidate dispatch now
+  builds without publication by default; publication still requires version/tag
+  checks and all native builds. Only the publisher has write permission.
+- Artifact integrity: fresh QA found and corrected a Windows CRLF Bash-stub issue
+  and a source archive missing the workflow used by its shipped release tests.
+  Source packages now retain that workflow and the README-linked branding metadata.
+
+### Executed software checks
+
+- Full integrated pytest: **430 passed in 108.27s**.
+- Exact configured coverage selection: **179 passed in 7.71s; 76.80%**, above 70%.
+- Fresh independent integrated selection: **108 passed**; release selection:
+  **12 passed**. The corrected LF stub was rerun successfully. No review findings
+  remained after the packaging and line-ending corrections.
+- Ruff, `git diff --check`, reference generation for all 15 commands and Node syntax
+  check of `docs/assets/site.js`: passed. All documented offline smoke recipes passed.
+- Wheel and sdist builds passed. A clean isolated wheel installation outside the
+  checkout passed `pip check`, all 15 command helps and 11 functional commands.
+  All 25 installed runtime modules matched source; imports resolved inside the venv.
+- A rebuilt sdist contained 194 members including the release workflow and root
+  metadata. All 12 shipped release tests passed from a fresh extracted source tree.
+- Linux PyInstaller executable: **35 invocations passed** (version, all 15 helps,
+  19 functional commands). Checked deterministic 151,200-frame arrangement output,
+  three aligned stems summing to the mix, the 68,000-frame tail, bass/lead/fx/mix,
+  54-note MIDI/percussion roundtrip, imported rendering, 54 trace records, three
+  musical assertions, semantic merge, theory and Git history.
+- Dependency audit found no known vulnerabilities in audited installed packages.
+  The local project is absent from PyPI and was reviewed/tested from source.
+
+The native executable SHA256 was
+`9bc52bf0c00450d6c34862fc1e8bda17780e1038e7e59436991166853a91021f`.
+These are candidate verification artifacts, not a new public release.
+
+### Limits and environment
+
+The first full-suite attempt was interrupted during an execution-service outage;
+no passing baseline was claimed. Later integrated verification used
+`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` and passed without weakening assertions
+or timeouts. A transient no-space cache warning occurred during review; subsequent
+checks found several GiB available and all package builds completed.
+
+Linux diagnosis returned structured `supported=false` because this host lacked a
+usable sounddevice/PortAudio backend. No physical playback, OS-volume operation,
+Windows/macOS native execution, signing or notarization was claimed locally.
+Cross-platform qualification must come from current-head native CI. The 10M-frame
+arrangement bound is not a total RAM quota; exports remain atomic per file rather
+than one transaction spanning all master/stem files. No tag or release publication
+was performed by this engineering cycle.

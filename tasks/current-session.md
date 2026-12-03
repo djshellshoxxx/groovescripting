@@ -1,45 +1,85 @@
-# Integrated verification and delivery audit
+# Engineering continuation — 2026-12-02
 
-Base revision: 027ea70. Integration owner: lead. Workspace: /workspace/groovescripting.
+## Source, scope and ownership
 
-## Brief and acceptance
-Preserve the existing 0.4.1 product and finish reproducible correctness and delivery gaps found against its specifications. No speculative new features or public release without authority. Acceptance: baseline and final full tests, Ruff, source packaging, documented offline recipes, regression tests for any corrections, independent review. Physical audio and native non-Linux builds require external runners/hardware.
+Repository: `djshellshoxxx/groovescripting`, version `0.5.0` candidate.
+Starting main: `7f9c35f3a53dc8998cbcbad2f93bde5105be2bb6`.
+Integration branch: `codex/reliability-release-20261202`.
+Local implementation checkpoint: `9be1e05` (connector publication may consolidate
+local commits; compare the source tree and the corresponding PR for remote SHAs).
 
-## Tasks
-| ID | Owner | Status | Scope / owned files | Dependencies | Verification / latest handoff |
-| --- | --- | --- | --- | --- | --- |
-| GS-01 | audit worker | DONE | Read-only spec/code/release gap review; no edits | none | Reproducible findings with evidence |
-| GS-02 | lead | DONE | Environment setup and baseline; work/ only | none | Full pytest and Ruff; system Python lacks pytest, isolated environment installing |
-| GS-03 | lead | DONE | Fix confirmed gaps; specific files assigned after discovery | GS-01, GS-02 | Failing reproduction then regression pass |
-| GS-04 | lead | DONE | Integration, packaging, offline smoke, docs/verification.md | GS-03 | Full tests, build and independent review |
+The owner authorized implementation, parallel review, testing, consolidation and
+qualified integration. Preserve offline deterministic audio, current JSON/API
+contracts, optional playback, and local CDL branding. Release tagging/publication,
+physical playback and OS-volume acceptance remain separate from code integration.
+Historical October work and audit details are retained in `docs/verification.md`
+and `docs/audit/2026-10-30.md`.
 
-All tasks exclude unrelated repositories, public publication and physical device assertions. Existing module specifications under spec/ remain authoritative contracts. No API/schema change planned. All work integrates in the existing clean delivery workspace; concurrent worker is read-only.
+## Verified work
 
-## Decisions and resources
-- Use one existing cloud environment; no new paid capacity required.
-- One read-only audit worker; lead owns all mutations.
-- Development dependencies live under /workspace/work/groovescripting-venv, outside the repository.
-- Release publication remains incomplete in existing task history; inspect available evidence before changing status.
+| Work | Local checkpoint | Verification |
+| --- | --- | --- |
+| Bound track-offset alignment before silence allocation | `a9de3e3` | Four regressions failed before; 64 focused tests passed; independent reviews approved |
+| Reject ambiguous cross-revision merge dimensions | `f727201` | 31 cases failed before; 93 focused tests passed; prevents silent preferred-edit loss |
+| Portable stem filenames and export preflight | `4053d92` | 32 cases failed before; 58 output/atomic/mix tests passed; independent 36-test rerun passed |
+| Retain per-voice full/wrap drum tails in projects and CLI | `8dc52b6`, `4c77bc7` | Project and real CLI PCM regressions failed before; 83 engine and 57 CLI/output tests passed |
+| Linear musical assertion evaluation | `40e3741` | 256 events previously caused 32,640 dictionary comparisons; 65 focused tests passed |
+| Avoid unused PCM buffers while tracing | `b0faa7a` | Three regressions failed before; 89 focused tests passed; independent three-test rerun passed |
+| Immutable native build source and explicit candidate dispatch | `2792b96`, `4c77bc7` | 12 actual Bash/temporary-Git tests passed; publisher-stub CRLF issue found and repaired in fresh review |
+| Avoid rereading inputs for unrequested mix stems | `4c77bc7` | Failing-before I/O regression; audio result preserved |
+| Include release workflow and branding inputs in source distributions | `9be1e05` | Extracted-sdist test failure reproduced; manifest and ZIP inputs corrected; rebuilt/extracted sdist release tests: 12 passed |
 
-## Final integration and handoff
-- GS-01: audit identified five MIDI import correctness gaps; seven generated regressions reproduced them.
-- GS-02: pre-fix full suite passed 272 existing tests and failed the seven added regressions (144.13s). Dependencies installed successfully through the configured proxy with network permission.
-- GS-03: lead owns midi.py, test_midi.py and spec/midi.md; all five defects corrected without schema/API changes. Focused suite PASS: 14 tests.
-- GS-04: final full suite PASS: 279 tests in 144.20s. Ruff PASS, git diff --check PASS, documented offline examples PASS, wheel/sdist build PASS, installed-wheel MIDI help PASS.
-- GS-05: audit worker independently reviewed the implementation and reran focused tests/Ruff; DONE, no actionable findings. Read-only review task owns no files and depends on GS-03.
-- Delivery: uncommitted integrated changes based on 027ea7072ff1d0e0634e5c8fda45a283b74b8ecb. Review changes in the delivery workspace; distributions are in /workspace/work/groovescripting-dist. The configured chat output path is unavailable on this cloud host (read-only /codex filesystem). No public release or deployment performed.
-- Retained resources: existing cloud environment and /workspace/work/groovescripting-venv (lead-owned development workspace). Audit worker finished; no extra instances.
-- Remaining external work: run native CI on all four release targets and verify physical playback/OS volume. Obtain release authority before public publication. Existing tasks/verification.md release checkbox remains incomplete.
+Three implementation workers used isolated detached worktrees. Each change had
+independent source review; a fresh reviewer checked the integrated diff and ran
+108 selected tests plus 5,000 seeded alignment comparisons, all passing. All
+implementation assignments are complete. Distribution QA is complete; all workers are finished. Root owns integration,
+this ledger and GitHub writes.
 
-## Continued development phase
-User requested consolidation of all branches, new features, then full code audit; explicitly selected MIDI drum import. Lead owns all mutations; read-only audit worker examines all production modules. Plan: docs/superpowers/plans/2026-10-30-midi-drums.md. GS-11 IN_PROGRESS (drum import); GS-12 IN_REVIEW (branch integration); GS-13 IN_PROGRESS (full audit); GS-14 READY (verification/delivery). All tasks use this workspace; GS-13 final review depends on GS-11/12, GS-14 depends on reviewed fixes. No new paid resources.
+## Qualification
 
-## Completed continuation handoff
-- Product revision: c5a2e83226619f551c576d736a7b616d9ec577cf; integration branch codex/consolidated-midi-drums.
-- GS-11 DONE: opted-in MIDI drum import,19 MIDI regressions, API/CLI/spec/docs integration.
-- GS-12 DONE: all14 fetched branch tips included; exact tips/ancestry in tasks/branches.md. Remote branches retained.
-- GS-13 DONE: complete source audit, disjoint review ledger and all findings in docs/audit/2026-10-30.md. Both independent reviewers approved corrected source. GS-15 through GS-21 fixes are DONE and covered by regressions.
-- GS-14 DONE (local verification):323 tests passed135.69s, coverage76.87%/179 selected tests, Ruff/diff/JS/offline smoke/build/installed-wheel smoke PASS. Dependency audit PASS after isolated pip upgrade; local project separately source-audited.
-- Version0.5.0 candidate. Final package/site downloads regenerated from audited source. No public release/tag/deployment; native and hardware checks remain external.
-- Resources: existing cloud instance/workspace and isolated development venv retained under lead ownership; all workers finished. No additional instances or spend.
-- Review report: docs/audit/2026-10-30.md; commands/evidence: docs/verification.md. Output artifacts stay in repository docs/downloads and dist because configured chat output directory is not mounted on this host.
+- Full integrated suite: **430 passed in 108.27 seconds**.
+- Exact CI coverage selection: **179 passed; 76.80% coverage**, above the 70% gate.
+- Ruff and `git diff --check`: passed.
+- Dependency audit: no known vulnerabilities in audited installed dependencies;
+  the local project is absent from PyPI and was reviewed/tested from source.
+- Wheel and sdist build: passed. Linux standalone executable build: passed.
+- Clean wheel: all 15 helps plus 11 functional commands passed outside source.
+- Linux executable: 35 invocations passed, including 19 functional commands.
+- Rebuilt extracted sdist: all 12 shipped release tests passed.
+- Documented offline recipes, reference generation and site JavaScript syntax passed.
+- Native Windows/macOS CI must qualify the published PR head. Detailed evidence
+  and hardware limitations are in `docs/verification.md`.
+
+The first full-suite attempt was interrupted during an execution-service outage;
+it is not a passing baseline. A later complete run passed without weakening tests.
+Use `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` on shared hosts to bound native
+thread usage. A transient disk-space warning occurred during review; subsequent
+checks found several GiB free. Hardware was not exercised.
+
+## Branch and release state
+
+At discovery, there were no open PRs/issues and all 14 historical branch tips
+were already ancestors of main. No unique branch work was discarded. See
+`tasks/branches.md`. Starting-main CI run `46856080279` passed all 17 jobs;
+Pages run `46856080299` passed. These are baseline evidence only.
+
+The last published release was `v0.4.1`. Native candidate run `43981969456` failed
+all four checkouts because a merged PR ref disappeared; the new workflow repairs
+that source-selection defect. The single PR for this integration branch is the
+authoritative source for remote head, checks and merge status. Require all source
+and native checks plus independent review before merging; do not create a release
+as a side effect. Historical branches were retained.
+
+## Next execution prompt
+
+Continue `djshellshoxxx/groovescripting`. Read `AGENTS.md`, this ledger,
+`docs/verification.md` and the affected specs. Fetch current main and the single
+`codex/reliability-release-20261202` PR; verify exact head/checks/merge state before
+editing. Finish any failed source/native CI or extracted-package acceptance first,
+then independently review and integrate only qualified changes. If already merged,
+verify post-merge CI and select the next reproducible core defect from current
+code instead of repeating completed fixes. Preserve deterministic audio and schema
+compatibility, use disjoint worktrees, add failing-before regressions, and keep
+one coherent integration branch/PR. Native Windows/macOS and physical playback
+claims require actual evidence; no release tag/publication without authority.
+Update this ledger with results, blockers and the next concise execution prompt.
